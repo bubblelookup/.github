@@ -1,6 +1,6 @@
 # Bubble Lookup
 
-Bulk iMessage, RCS and iCloud checks for phone numbers and email addresses.
+Bubble Lookup supports synchronous and file-based iMessage and Apple ID association checks. Use file uploads for RCS availability.
 
 [**Website**](https://bubblelookup.com) · [**API documentation**](https://bubblelookup.com/api-docs) · [**Pricing**](https://bubblelookup.com/pricing) · [**Get an API key**](https://bubblelookup.com/register?utm_source=github&utm_medium=referral&utm_campaign=bubblelookup_profile)
 
@@ -8,20 +8,24 @@ Bulk iMessage, RCS and iCloud checks for phone numbers and email addresses.
 
 Each repository has an OpenAPI contract, `product.json`, `llms.txt` and runnable clients in Python, Node.js, Go, Java, C#, PHP and Shell.
 
-| Repository | Product code | How it runs | Input |
-|---|---|---|---|
-| **[iMessage Bulk Number Checker](https://github.com/bubblelookup/imessage-number-checker-api)** | `imessage_batch` | Bulk file task | phone number (E.164) |
-| **[RCS Bulk Number Checker](https://github.com/bubblelookup/rcs-number-checker-api)** | `rcs_batch` | Bulk file task | phone number (E.164) |
-| **[iCloud Bulk Number Checker](https://github.com/bubblelookup/icloud-number-checker-api)** | `apple_batch` | Bulk file task | phone number (E.164) |
-| **[iCloud Bulk Email Checker](https://github.com/bubblelookup/icloud-email-checker-api)** | `apple_email_batch` | Bulk file task | email address |
-| [bubblelookup-resources](https://github.com/bubblelookup/bubblelookup-resources) | — | — | Technical notes, guides and announcements |
+| Product | Input | Synchronous code (1–100) | File code (1–500,000) |
+| --- | --- | --- | --- |
+| [iMessage](https://github.com/bubblelookup/imessage-number-checker-api) | E.164 phone number | `imessage` | `imessage_batch` |
+| [iCloud number](https://github.com/bubblelookup/icloud-number-checker-api) | E.164 phone number | `apple` | `apple_batch` |
+| [iCloud email](https://github.com/bubblelookup/icloud-email-checker-api) | Email address | `apple_email` | `apple_email_batch` |
+| [RCS](https://github.com/bubblelookup/rcs-number-checker-api) | E.164 phone number | — | `rcs_batch` |
 
 ## Which call to use
 
-All endpoints share one API key (`X-API-Key`), one balance and the base URL `https://api.bubblelookup.com`.
+Use `https://api.bubblelookup.com` with the `X-API-Key` header. Choose a code from the synchronous column for both synchronous endpoints.
 
-- **Bulk:** `POST /api/v1/bulk-tasks` uploads a `.txt`/`.csv` file and returns a task id; poll `GET /api/v1/bulk-tasks/{id}` and download `result_url` when it succeeds.
+- For one identifier, use `POST /api/v1/check`.
+- For an ordered list, use `POST /api/v1/batch-check`. An item with `exists: false` has no determined result.
+- For a file, use `POST /api/v1/bulk-tasks`. Group phone numbers by country and send `country` before `file`. Omit the country for email files. The minimum charge is 500 entries when the task has billable results.
+- Use `data.id` to poll `GET /api/v1/bulk-tasks/{id}` at intervals of at least 30 seconds. Download `data.result_url` when `data.status` is `success`.
 
-Prices are on the [pricing page](https://bubblelookup.com/pricing); the repositories do not hard-code them.
+Interpret `registered` according to the product. It describes iMessage registration, Apple ID association or RCS availability. A blank CSV result is unknown.
 
-*Last reviewed: 2026-11-30.*
+[Technical guides and discussions](https://github.com/bubblelookup/bubblelookup-resources) · [Pricing](https://bubblelookup.com/pricing)
+
+*Last reviewed: 2026-12-14.*
